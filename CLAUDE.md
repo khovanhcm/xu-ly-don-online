@@ -25,6 +25,9 @@
 - Các file Excel xuất: Cần xử lý trong ngày, Trễ hẹn khách, Trễ đơn Ahamove (có sheet khung giờ), Trễ đơn GHTK.
 - Giao diện: nền chàm đậm, thẻ màu oải hương, nút chàm, font Lexend (theo mẫu báo cáo NCC của họ).
 
+- Trang có 3 tab: "Xử lý hằng ngày", "Báo cáo LINE tự động" (tạo tin LINE từ file đang mở + thông tin thiết lập), "Trợ lý AI" (hỏi đáp, viết nhận xét, phân loại đơn trễ theo nguyên nhân kho/vận chuyển).
+- Trợ lý AI: bản artifact dùng capability `sample` (Claude, không cần key); bản GitHub dùng Gemini (`gemini-flash-latest`) với API key người dùng tự dán, lưu localStorage. Chỉ gửi số liệu tổng hợp, mã đơn, giờ hẹn, tên SP — không gửi thông tin khách.
+
 ## Việc còn mở
 - Chưa có.
 

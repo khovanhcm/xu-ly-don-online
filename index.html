@@ -130,6 +130,15 @@ details b{color:var(--bg-ink)}
 details summary{cursor:pointer;font-weight:600}
 details ul{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 .vtabs{display:flex;gap:6px;flex-wrap:wrap}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow:auto;padding:4px 2px}
+.bub{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.55;white-space:pre-wrap}
+.bub.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.bub.a{align-self:flex-start;background:var(--panel2);color:var(--ink)}
+.chatin{display:flex;gap:8px;margin-top:10px}
+.chatin input{flex:1;font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.aistat{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .vtabs button{font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
 .vtabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .linebox{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.55;background:#e8f7e9;color:#1d2b1f;border-radius:12px;padding:14px 16px;margin:0;max-height:520px;overflow:auto}
@@ -167,6 +176,7 @@ details ul{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;
   <div class="vtabs" role="tablist">
     <button type="button" role="tab" data-view="viewDaily" aria-selected="true">Xử lý hằng ngày</button>
     <button type="button" role="tab" data-view="viewLine" aria-selected="false">Báo cáo LINE tự động</button>
+    <button type="button" role="tab" data-view="viewAI" aria-selected="false">Trợ lý AI</button>
   </div>
   <div id="viewDaily" style="display:flex;flex-direction:column;gap:22px">
 
@@ -291,14 +301,14 @@ details ul{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;
       <div class="card">
         <h3>Thiết lập gửi tự động</h3>
         <table class="kv"><tbody>
-          <tr><td>Giờ gửi</td><td>8g30 · 13g00 · 15g00 · 17g00 hằng ngày (máy bắt đầu chạy trước khoảng 5 phút)</td></tr>
+          <tr><td>Giờ gửi</td><td>8g30 · 11g00 · 13g00 · 15g00 · 17g00 · 19g00 hằng ngày (máy bắt đầu chạy trước khoảng 5 phút)</td></tr>
           <tr><td>Nhóm nhận</td><td>LINE "Kho Online Miền HCM"</td></tr>
-          <tr><td>Nguồn dữ liệu</td><td>report.mwgroup.vn → dashboard 77 "Chi tiết yêu cầu xuất"</td></tr>
+          <tr><td>Nguồn dữ liệu</td><td>report.mwgroup.vn → dashboard 77 "Chi tiết yêu cầu xuất" (đọc file ngay trong trình duyệt, không tải về máy)</td></tr>
           <tr><td>Điều kiện lọc</td><td>Từ ngày N-3 · Đến ngày N+1 · Tìm theo: Kho xuất</td></tr>
           <tr><td>Mã kho</td><td>15698 · 36813 · 36703 (sửa trong tools/kho.txt của repo)</td></tr>
-          <tr><td>Nội dung</td><td>Mỗi kho – Đơn Hoả Tốc (Ahamove): Hạn giao, Cảnh báo trễ, Đơn trễ, Danh sách đơn trễ</td></tr>
+          <tr><td>Nội dung</td><td>Mỗi kho – Đơn Hoả Tốc (Ahamove): Hạn giao (kèm danh sách đơn), Cảnh báo trễ, Đơn trễ, Danh sách đơn trễ; mỗi đơn kèm sản phẩm chính</td></tr>
           <tr><td>Máy chạy</td><td>Máy tính 83281-ntqui: bật, mở app Claude và LINE, không khóa màn hình</td></tr>
-          <tr><td>Mỗi sáng</td><td>Quét QR DMXWork đăng nhập report (trình duyệt trong app Claude) trước 8g25; phiên dùng 12 giờ</td></tr>
+          <tr><td>Đăng nhập</td><td>Quét QR DMXWork đăng nhập report trong trình duyệt của app Claude; phiên dùng 12 giờ</td></tr>
           <tr><td>Khi lỗi</td><td>Không gửi vào nhóm, chỉ báo về điện thoại của anh/chị</td></tr>
         </tbody></table>
       </div>
@@ -313,6 +323,43 @@ details ul{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;
         <li>Trạng thái giao hàng trong file có thể cập nhật chậm hơn thực tế, nên đơn trễ cần đối chiếu với kho trước khi xử lý.</li>
       </ul>
     </details>
+  </div>
+
+  <!-- TRỢ LÝ AI -->
+  <div id="viewAI" hidden style="display:none;flex-direction:column;gap:14px">
+    <div class="grid2">
+      <div class="card">
+        <h3>Hỏi đáp về đơn Online</h3>
+        <div class="aistat" id="aiStat">Đang kiểm tra trợ lý…</div>
+        <div id="aiSetup" hidden>
+          <p class="small" style="margin:0 0 6px">Trên trang này chưa có Claude. Dán API key Gemini (tạo miễn phí tại aistudio.google.com → Get API key). Key chỉ lưu trên trình duyệt của máy này.</p>
+          <div class="chatin" style="margin-top:0"><input type="password" id="gemKey" placeholder="Dán API key Gemini" autocomplete="off"><button type="button" class="btn primary" id="gemSave">Lưu key</button></div>
+          <p class="muted small" style="margin:6px 0 0">Lưu ý: gói miễn phí của Gemini có thể dùng nội dung gửi lên để huấn luyện. Trang chỉ gửi số liệu tổng hợp, mã đơn, giờ hẹn và tên sản phẩm; không gửi thông tin khách hàng.</p>
+        </div>
+        <div class="chat" id="chatBox" aria-live="polite"></div>
+        <div class="chips" id="chatChips">
+          <button type="button">Tóm tắt tình hình đơn hiện tại</button>
+          <button type="button">Kho nào đang trễ nhiều nhất?</button>
+          <button type="button">Đơn Ahamove nào cần xuất gấp trong 2 giờ tới?</button>
+          <button type="button">GHTK còn bao nhiêu đơn chưa xuất, kho nào nhiều nhất?</button>
+        </div>
+        <div class="chatin"><input id="chatIn" placeholder="Hỏi về đơn, kho, trễ hẹn…"><button type="button" class="btn primary" id="chatSend">Gửi</button></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <h3 style="margin:0">Nhận xét cho báo cáo</h3>
+            <div style="display:flex;gap:6px"><button type="button" class="btn primary" id="aiNote">Viết nhận xét</button><button type="button" class="btn" id="aiNoteCopy">Sao chép</button></div>
+          </div>
+          <pre class="linebox" id="aiNoteOut" style="background:var(--panel2);color:var(--ink)">Bấm "Viết nhận xét" để AI tóm tắt 3–5 ý chính từ file đang mở.</pre>
+        </div>
+        <div class="card">
+          <h3>Phân loại đơn trễ theo nguyên nhân</h3>
+          <p class="muted small" style="margin:0 0 8px">Đơn chưa giao, chưa hủy, đã qua giờ hẹn hoặc quá hạn xuất. Kho chưa xuất = lỗi khâu kho; Đã xuất, chưa giao = khâu vận chuyển.</p>
+          <div class="scroll"><table class="t" id="aiCause"></table></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -743,22 +790,26 @@ function lineText() {
   const t = (w) => hm(w) + ' ' + dm(isoDay(w));
   const ord = new Map();
   S.rows.filter((r) => !r.huy && !r.tra && r.hen && r.ht === 'Ahamove').forEach((r) => {
-    const o = ord.get(r.don) || {don: r.don, ten: r.ten, kho: r.kho, hen: r.hen, xuat: true, giao: true};
-    o.xuat = o.xuat && r.xuat; o.giao = o.giao && r.giao; ord.set(r.don, o);
+    const o = ord.get(r.don) || {don: r.don, ten: r.ten, kho: r.kho, hen: r.hen, xuat: true, giao: true, sp: []};
+    o.xuat = o.xuat && r.xuat; o.giao = o.giao && r.giao; if (r.tenSp) o.sp.push([r.tenSp, r.sl || 1]); ord.set(r.don, o);
   });
   const O = [...ord.values()].filter((o) => !o.giao);
+  const VOUCHER = /^(pmh|phiếu mua hàng|phiếu quà tặng|voucher|dịch vụ)/i;
+  const spTxt = (o) => { const sp = o.sp.filter((x) => !VOUCHER.test(x[0])); const a = sp.length ? sp : o.sp; if (!a.length) return ''; let ten = a[0][0]; if (ten.length > 45) ten = ten.slice(0, 44).trim() + '…'; return ' · ' + ten + ' x' + a[0][1] + (a.length > 1 ? ' (+' + (a.length - 1) + ' SP)' : ''); };
   L.push('📦 BÁO CÁO ĐƠN ONLINE · ' + hm(snap) + ' ' + dmy(day));
   khoList(S.rows).forEach((k) => {
     const d = O.filter((o) => o.kho === k && isoDay(o.hen) === day);
-    const han = d.filter((o) => o.hen >= snap);
+    const han = d.filter((o) => o.hen >= snap).sort((a, b) => a.hen - b.hen);
     const tre = d.filter((o) => o.hen < snap).sort((a, b) => a.hen - b.hen);
     const canh = d.filter((o) => o.hen >= snap && !o.xuat && o.hen - 3600000 < snap).sort((a, b) => a.hen - b.hen);
     L.push('', '🏬 Kho ' + khoShort(k).replace(/^TT\s+/i, ''), 'Đơn Hoả Tốc (Ahamove)',
-      '• Hạn giao: ' + han.length + ' đơn hẹn giao còn lại trong hôm nay',
-      '• Cảnh báo trễ: ' + canh.length + ' đơn' + (canh.length ? ' (chưa xuất, đã quá hạn xuất)' : ''),
+      '• Hạn giao: ' + han.length + ' đơn hẹn giao còn lại trong hôm nay');
+    han.slice(0, 20).forEach((o) => L.push('   - ' + o.don + ' · hẹn ' + hm(o.hen) + ' · ' + (o.xuat ? 'đã xuất' : 'chưa xuất') + spTxt(o)));
+    if (han.length > 20) L.push('   … và ' + (han.length - 20) + ' đơn khác');
+    L.push('• Cảnh báo trễ: ' + canh.length + ' đơn' + (canh.length ? ' (chưa xuất, đã quá hạn xuất)' : ''),
       '• Đơn trễ: ' + tre.length + ' đơn');
-    if (tre.length) { L.push('• Danh sách đơn trễ:'); tre.slice(0, 10).forEach((o) => L.push('   - ' + o.don + ' · hẹn ' + t(o.hen) + ' · trễ ' + lateTxt(snap - o.hen) + ' · ' + (o.xuat ? 'đã xuất' : 'chưa xuất'))); if (tre.length > 10) L.push('   … và ' + (tre.length - 10) + ' đơn khác'); }
-    if (canh.length) { L.push('• Đơn cảnh báo trễ:'); canh.slice(0, 10).forEach((o) => L.push('   - ' + o.don + ' · hẹn ' + t(o.hen) + ' · hạn xuất ' + hm(o.hen - 3600000))); if (canh.length > 10) L.push('   … và ' + (canh.length - 10) + ' đơn khác'); }
+    if (tre.length) { L.push('• Danh sách đơn trễ:'); tre.slice(0, 10).forEach((o) => L.push('   - ' + o.don + ' · hẹn ' + t(o.hen) + ' · trễ ' + lateTxt(snap - o.hen) + ' · ' + (o.xuat ? 'đã xuất' : 'chưa xuất') + spTxt(o))); if (tre.length > 10) L.push('   … và ' + (tre.length - 10) + ' đơn khác'); }
+    if (canh.length) { L.push('• Đơn cảnh báo trễ:'); canh.slice(0, 10).forEach((o) => L.push('   - ' + o.don + ' · hẹn ' + t(o.hen) + ' · hạn xuất ' + hm(o.hen - 3600000) + spTxt(o))); if (canh.length > 10) L.push('   … và ' + (canh.length - 10) + ' đơn khác'); }
   });
   return L.join('\n');
 }
@@ -773,124 +824,90 @@ document.querySelectorAll('.vtabs button').forEach((b) => b.addEventListener('cl
   if (b.dataset.view === 'viewDaily') render();
 }));
 
-function render() {
-  $('srcPill').textContent = S.demo ? (S.rows.length ? 'File mẫu' : 'Chưa có dữ liệu') : 'File đã nhập';
-  $('srcPill').className = 'pill ' + (S.demo ? 'demo' : 'ok');
-  $('srcName').textContent = S.file;
-  $('srcTime').textContent = fullTime(S.snap);
-  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.unit === S.unit ? 'true' : 'false'));
-  renderDue();
-  renderPartner('Ahamove', 'aha');
-  renderAhaSlots();
-  renderPartner('GHTK', 'ghtk');
-  renderAll();
-  renderLine();
-}
-
-function pickDefaultDay() {
-  const days = [...new Set(S.rows.map((r) => r.ngay).filter(Boolean))].sort();
-  const t = todayIso(), s = isoDay(S.snap);
-  S.sel = days.includes(t) ? t : days.includes(s) ? s : (days.find((d) => d >= s) || days[0] || t);
-  const dIn = $('dayIn'); dIn.min = days[0] || ''; dIn.max = days[days.length - 1] || '';
-}
-
-/* ---------- Xuất Excel ---------- */
-const lateHours = (w) => Math.max(0, (S.snap - w) / 3600000);
-const lateText = (w) => { const h = lateHours(w); return h >= 24 ? (Math.floor(h / 24) + ' ngày ' + Math.round(h % 24) + ' giờ') : (Math.round(h * 10) / 10).toLocaleString('vi-VN') + ' giờ'; };
-async function saveBook(wb, name, okText) {
-  const msg = $('msg');
-  if (!S.downloads) { msg.className = 'msg err'; msg.textContent = 'Trang đang mở ở chế độ không tải file được. Mở trang trong Claude để tải Excel.'; return; }
-  const buf = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
-  try {
-    await S.downloads.save({filename: name, data: new Blob([buf])});
-    msg.className = 'msg'; msg.textContent = okText;
-  } catch (e) {
-    msg.className = 'msg err'; msg.textContent = e && e.code === 'declined' ? 'Đã hủy tải file.' : 'Chưa tải được file. Thử lại sau giây lát.';
-  }
-}
-async function exportLate() {
-  const msg = $('msg'), B = base(), khos = khoList(S.rows);
-  const lines = B.filter(isLate).sort((a, b) => a.hen - b.hen || khoRank(a.kho) - khoRank(b.kho) || a.don.localeCompare(b.don));
-  if (!lines.length) {
-    msg.className = 'msg'; msg.textContent = 'Không có đơn trễ hẹn khách tại thời điểm dữ liệu ' + fullTime(S.snap) + (S.tra ? '.' : ' (chưa tính phiếu trả hàng NCC).');
-    return;
-  }
-  const wb = XLSX.utils.book_new();
-  const sum = [['Kho', 'Số đơn trễ', 'Số dòng SP', 'Chưa xuất', 'Đã xuất chưa giao', 'Trễ lâu nhất (giờ)', 'Hẹn giao sớm nhất']];
-  khos.forEach((k) => {
-    const d = lines.filter((r) => r.kho === k); if (!d.length) return;
-    sum.push([k, new Set(d.map((r) => r.don)).size, d.length, new Set(d.filter((r) => !r.xuat).map((r) => r.don)).size,
-      new Set(d.filter((r) => r.xuat).map((r) => r.don)).size, Math.round(lateHours(d[0].hen) * 10) / 10, fullTime(d[0].hen)]);
+/* ---------- Trợ lý AI: Claude (trong app Claude) hoặc Gemini (key của người dùng) ---------- */
+const AI = {sample: null, ready: false, msgs: []};
+const LEADS = {Ahamove: 1, GHTK: 72};
+function aiOrders() {
+  const m = new Map();
+  base().filter((r) => !r.huy && !r.tra && r.hen).forEach((r) => {
+    const o = m.get(r.don) || {don: r.don, kho: r.ten, ht: r.ht, hen: r.hen, xuat: true, giao: true, sp: []};
+    o.xuat = o.xuat && r.xuat; o.giao = o.giao && r.giao; if (o.sp.length < 2 && r.tenSp) o.sp.push(r.tenSp); m.set(r.don, o);
   });
-  sum.push(['Tổng', new Set(lines.map((r) => r.don)).size, lines.length, new Set(lines.filter((r) => !r.xuat).map((r) => r.don)).size,
-    new Set(lines.filter((r) => r.xuat).map((r) => r.don)).size, Math.round(lateHours(lines[0].hen) * 10) / 10, fullTime(lines[0].hen)]);
-  sum.push([]); sum.push(['Trễ hẹn = hẹn giao trước ' + fullTime(S.snap) + ', chưa giao, chưa hủy' + (S.tra ? '; có tính phiếu trả hàng NCC.' : '; không tính phiếu trả hàng NCC.')]);
-  XLSX.utils.book_append_sheet(wb, sheetOf(sum, [36, 11, 11, 11, 17, 17, 18]), 'TONG HOP TRE HEN');
-  const ds = [['Kho', 'Mã đơn hàng', 'Thời gian hẹn giao', 'Số giờ trễ', 'Hình thức giao', 'Trạng thái xuất', 'Trạng thái duyệt', 'Loại', 'Mã sản phẩm', 'Tên sản phẩm', 'Số lượng']];
-  lines.forEach((r) => ds.push([r.kho, r.don, fullTime(r.hen), Math.round(lateHours(r.hen) * 10) / 10, r.ht, r.xuat ? 'Đã xuất' : 'Chưa xuất',
-    r.duyet ? 'Đã duyệt' : 'Chưa duyệt', r.tra ? 'Trả hàng NCC' : 'Đơn khách', r.sp, r.tenSp, r.sl]));
-  XLSX.utils.book_append_sheet(wb, sheetOf(ds, [34, 22, 17, 10, 18, 13, 13, 13, 18, 52, 9]), 'CHI TIET TRE HEN');
-  const d = new Date(S.snap), tag = pad(d.getUTCDate()) + '-' + pad(d.getUTCMonth() + 1) + '-' + d.getUTCFullYear() + '_' + pad(d.getUTCHours()) + pad(d.getUTCMinutes());
-  await saveBook(wb, 'Tre_hen_khach_' + tag + '.xlsx', 'Đã tải danh sách trễ hẹn: ' + fmt(new Set(lines.map((r) => r.don)).size) + ' đơn, ' + fmt(lines.length) + ' dòng.');
+  return [...m.values()].map((o) => {
+    const lead = LEADS[o.ht] || 0, st = o.giao ? 0 : statusOf(o, lead, o.ht === 'GHTK').st;
+    return Object.assign(o, {st, dl: o.hen - lead * 3600000});
+  });
 }
-function sheetOf(aoa, widths) { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map((w) => ({wch: w})); ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: Math.max(0, aoa.length - 1), c: aoa[0].length - 1}})}; return ws; }
-async function exportDay() {
-  const B = base(), sel = S.sel, day = B.filter((r) => r.ngay === sel), khos = khoList(S.rows);
-  const can = day.filter(isCan).sort((a, b) => khoRank(a.kho) - khoRank(b.kho) || a.hen - b.hen || a.don.localeCompare(b.don));
-  const wb = XLSX.utils.book_new();
-  const sum = [['Kho', 'Hẹn giao', 'Ahamove', 'GHTK', 'Siêu thị', 'Chưa xuất (cần xử lý)', 'Đang giao', 'Đã giao', 'Trễ hạn']];
-  khos.forEach((k) => { const d = day.filter((r) => r.kho === k); sum.push([k, cnt(d), cnt(d.filter((r) => r.ht === 'Ahamove')), cnt(d.filter((r) => r.ht === 'GHTK')), cnt(d.filter((r) => r.ht === 'Giao tại siêu thị')), cnt(d.filter(isCan)), cnt(d.filter(isDang)), cnt(d.filter((r) => r.giao)), cnt(B.filter((r) => r.kho === k && isLate(r)))]); });
-  sum.push(['Tổng', cnt(day), cnt(day.filter((r) => r.ht === 'Ahamove')), cnt(day.filter((r) => r.ht === 'GHTK')), cnt(day.filter((r) => r.ht === 'Giao tại siêu thị')), cnt(day.filter(isCan)), cnt(day.filter(isDang)), cnt(day.filter((r) => r.giao)), cnt(B.filter(isLate))]);
-  sum.push([]); sum.push(['Ngày hẹn giao: ' + dmy(sel) + ' · Đếm theo ' + (S.unit === 'don' ? 'đơn hàng' : 'dòng sản phẩm') + ' · Dữ liệu lúc ' + fullTime(S.snap)]);
-  XLSX.utils.book_append_sheet(wb, sheetOf(sum, [36, 10, 10, 10, 10, 20, 11, 9, 9]), 'TONG HOP KHO');
-  const slots = d3.rollups(day, (v) => v, (r) => r.gio).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  const sl = [['Khung giờ', ...khos.map(khoShort), 'Tổng', 'Chưa xuất']];
-  slots.forEach(([g, v]) => sl.push([g, ...khos.map((k) => cnt(v.filter((r) => r.kho === k))), cnt(v), cnt(v.filter(isCan))]));
-  XLSX.utils.book_append_sheet(wb, sheetOf(sl, [11, ...khos.map(() => 14), 9, 11]), 'KHUNG GIO');
-  const ds = [['Kho', 'Thời gian hẹn giao', 'Hình thức giao', 'Mã đơn hàng', 'Mã sản phẩm', 'Tên sản phẩm', 'Số lượng', 'Trạng thái duyệt']];
-  can.forEach((r) => ds.push([r.kho, fullTime(r.hen), r.ht, r.don, r.sp, r.tenSp, r.sl, r.duyet ? 'Đã duyệt' : 'Chưa duyệt']));
-  XLSX.utils.book_append_sheet(wb, sheetOf(ds, [34, 17, 18, 22, 18, 52, 9, 13]), 'CAN XU LY');
-  const name = 'Can_xu_ly_' + sel.split('-').reverse().join('-') + '.xlsx';
-  await saveBook(wb, name, 'Đã tải ' + name + ' (' + fmt(can.length) + ' dòng cần xử lý).');
+const ST_NAME = ['Đã giao', 'Trễ giao', 'Trễ xuất', 'Cần xuất hôm nay', 'Trong hạn'];
+function aiContext() {
+  const O = aiOrders(), khos = [...new Set(O.map((o) => o.kho))];
+  const f = (w) => hm(w) + ' ' + dm(isoDay(w));
+  const kho = khos.map((k) => {
+    const d = O.filter((o) => o.kho === k), by = {};
+    d.forEach((o) => { const h = by[o.ht] = by[o.ht] || {tong: 0, chua_xuat: 0, dang_giao: 0, da_giao: 0, tre_giao: 0, tre_xuat: 0, can_xuat_hom_nay: 0}; h.tong++;
+      if (o.giao) h.da_giao++; else if (o.xuat) h.dang_giao++; else h.chua_xuat++;
+      if (o.st === 1) h.tre_giao++; if (o.st === 2) h.tre_xuat++; if (o.st === 3) h.can_xuat_hom_nay++; });
+    return {kho: k, tong_don: d.length, theo_hinh_thuc: by};
+  });
+  const tre = O.filter((o) => o.st === 1 || o.st === 2).sort((a, b) => a.hen - b.hen).slice(0, 80)
+    .map((o) => ({don: o.don, kho: o.kho, ht: o.ht, hen: f(o.hen), han_xuat: f(o.dl), muc: ST_NAME[o.st], xuat: o.xuat ? 'đã xuất' : 'chưa xuất', nguyen_nhan: o.xuat ? 'Đã xuất, chưa giao (vận chuyển)' : 'Kho chưa xuất', sp: o.sp.join('; ')}));
+  const sap = O.filter((o) => !o.giao && !o.xuat && o.dl >= S.snap && o.dl <= S.snap + 4 * 3600000).sort((a, b) => a.dl - b.dl).slice(0, 60)
+    .map((o) => ({don: o.don, kho: o.kho, ht: o.ht, hen: f(o.hen), han_xuat: f(o.dl), sp: o.sp.join('; ')}));
+  return {thoi_diem_du_lieu: fullTime(S.snap), file: S.file, quy_tac: 'Hạn xuất: Ahamove trước giờ hẹn 1 giờ, GHTK trước 72 giờ. Trễ giao = qua giờ hẹn chưa giao (GHTK không tính). Trễ xuất = chưa xuất đã qua hạn xuất. Đã loại đơn hủy, dòng đã trả.',
+    theo_kho: kho, don_tre: tre, don_tre_tong: O.filter((o) => o.st === 1 || o.st === 2).length, sap_den_han_xuat_4_gio_toi: sap};
 }
-
-/* ---------- Sự kiện ---------- */
-async function handleFile(file) {
-  if (!file) return;
-  const msg = $('msg'); msg.className = 'msg'; msg.textContent = 'Đang đọc ' + file.name + '…';
-  try {
-    const res = parseBook(await file.arrayBuffer(), file.name), rows = res.rows;
-    S.rows = rows; S.dropped = res.dropped; S.file = file.name; S.demo = false; S.snap = snapFromName(file.name) || nowWall();
-    pickDefaultDay(); render();
-    msg.textContent = 'Đã nhập ' + fmt(rows.length) + ' dòng, ' + fmt(new Set(rows.map((r) => r.don)).size) + ' đơn từ ' + file.name +
-      '. Đã bỏ ' + fmt(res.dropped.huy) + ' dòng "Đã hủy" và ' + fmt(res.dropped.tra) + ' dòng "Đã trả".';
-  } catch (e) {
-    msg.className = 'msg err'; msg.textContent = (e && e.message) || 'Không đọc được file. Hãy dùng file .xlsx xuất từ hệ thống.';
+const AI_SYS = 'Bạn là trợ lý vận hành cho quản lý Kho Online ĐMX Hồ Chí Minh. Chỉ dùng số liệu trong DỮ LIỆU (JSON) bên dưới, không bịa; dữ liệu không có thì nói rõ là không có. Trả lời tiếng Việt, ngắn gọn, thẳng vào việc, có con số cụ thể, dùng gạch đầu dòng khi liệt kê. Không dùng markdown đậm/tiêu đề.';
+async function aiAsk(msgs, onText) {
+  const ctx = AI_SYS + '\n\nDỮ LIỆU:\n' + JSON.stringify(aiContext());
+  const full = [{role: 'user', content: ctx + '\n\n' + msgs[0].content}].concat(msgs.slice(1));
+  if (AI.sample) {
+    const r = await AI.sample(full, {cache: false, modelTier: 'default', onText: onText ? ({text}) => onText(text) : undefined});
+    return r.text;
   }
+  let key = ''; try { key = localStorage.getItem('gemKey') || ''; } catch (e) {}
+  if (!key) throw {message: 'Chưa có trợ lý: dán API key Gemini ở trên.'};
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': key},
+    body: JSON.stringify({contents: full.map((m) => ({role: m.role === 'assistant' ? 'model' : 'user', parts: [{text: m.content}]}))})});
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw {message: 'Gemini báo lỗi: ' + ((j.error && j.error.message) || res.status)};
+  return ((j.candidates || [])[0] || {}).content ? j.candidates[0].content.parts.map((p) => p.text || '').join('') : '(Không có câu trả lời)';
 }
-$('fileIn').addEventListener('change', (e) => { handleFile(e.target.files[0]); e.target.value = ''; });
-const dz = $('dropZone');
-['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); dz.classList.add('over'); }));
-['dragleave', 'drop'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === 'drop' || e.target === dz) dz.classList.remove('over'); }));
-document.addEventListener('drop', (e) => { dz.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) handleFile(f); });
-document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { S.unit = b.dataset.unit; render(); }));
-$('chkTra').addEventListener('change', (e) => { S.tra = e.target.checked; render(); });
-$('prevDay').addEventListener('click', () => { S.sel = addDay(S.sel, -1); render(); });
-$('nextDay').addEventListener('click', () => { S.sel = addDay(S.sel, 1); render(); });
-$('todayBtn').addEventListener('click', () => { S.sel = todayIso(); render(); });
-$('dayIn').addEventListener('change', (e) => { const v = e.target.value; if (v && e.target.validity.valid) { S.sel = v; render(); } });
-$('exportDay').addEventListener('click', exportDay);
-$('exportLate').addEventListener('click', exportLate);
-$('expAha').addEventListener('click', () => exportPartner('Ahamove'));
-$('expGhtk').addEventListener('click', () => exportPartner('GHTK'));
-
-$('exportLate2').addEventListener('click', exportLate);
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
-if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
-new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
-
-/* ---------- Khởi động ---------- */
-loadEmbedded(); pickDefaultDay(); render();
+function aiStatus() {
+  let key = ''; try { key = localStorage.getItem('gemKey') || ''; } catch (e) {}
+  $('aiSetup').hidden = !!AI.sample || !!key;
+  $('aiStat').textContent = AI.sample ? 'Đang dùng Claude ngay trong app Claude (không cần key, dữ liệu không rời Claude).' : key ? 'Đang dùng Gemini với key lưu trên máy này. ' : 'Chưa có trợ lý trên trang này.';
+  if (!AI.sample && key) { const b = el('button', {type: 'button', class: 'btn', style: 'padding:2px 8px;font-size:11px'}, 'Đổi key'); b.onclick = () => { try { localStorage.removeItem('gemKey'); } catch (e) {} aiStatus(); }; $('aiStat').appendChild(b); }
+}
+function bubble(cls, text) { const d = el('div', {class: 'bub ' + cls}); d.textContent = text; $('chatBox').appendChild(d); $('chatBox').scrollTop = 1e9; return d; }
+async function chatSend(q) {
+  q = (q || $('chatIn').value).trim(); if (!q || AI.busy) return;
+  if (!S.rows.length) { bubble('a', 'Chưa có dữ liệu. Chọn file "Chi tiết yêu cầu xuất" trước.'); return; }
+  $('chatIn').value = ''; AI.busy = true; bubble('u', q); AI.msgs.push({role: 'user', content: q});
+  const out = bubble('a', 'Đang trả lời…');
+  try { const t = await aiAsk(AI.msgs.slice(-12), (txt) => { out.textContent = txt; $('chatBox').scrollTop = 1e9; }); out.textContent = t; AI.msgs.push({role: 'assistant', content: t}); }
+  catch (e) { out.textContent = (e && e.code === 'rate_limited') ? 'Hỏi nhiều quá, đợi một chút rồi hỏi lại.' : (e && e.code === 'not_granted') ? 'Chưa được cấp quyền dùng Claude trên trang này.' : ((e && e.message) || 'Có lỗi, thử lại.'); AI.msgs.pop(); }
+  AI.busy = false;
+}
+$('chatSend').addEventListener('click', () => chatSend());
+$('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') chatSend(); });
+$('chatChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => chatSend(b.textContent)));
+$('gemSave').addEventListener('click', () => { const v = $('gemKey').value.trim(); if (!v) return; try { localStorage.setItem('gemKey', v); } catch (e) {} $('gemKey').value = ''; aiStatus(); });
+$('aiNote').addEventListener('click', async () => {
+  if (!S.rows.length) return; const o = $('aiNoteOut'); o.textContent = 'Đang viết…';
+  try { o.textContent = await aiAsk([{role: 'user', content: 'Viết 3–5 gạch đầu dòng nhận xét cho báo cáo đơn Online gửi quản lý: tình hình chung, kho nào đáng lo, đơn trễ do kho hay vận chuyển, việc cần làm ngay. Mỗi ý 1 câu, có số liệu.'}], (t) => { o.textContent = t; }); }
+  catch (e) { o.textContent = (e && e.message) || 'Có lỗi, thử lại.'; }
+});
+$('aiNoteCopy').addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText($('aiNoteOut').textContent); });
+function renderCause() {
+  const O = aiOrders().filter((o) => o.st === 1 || o.st === 2), khos = [...new Set(aiOrders().map((o) => o.kho))];
+  const t = $('aiCause'); t.textContent = '';
+  const hd = el('tr'); ['Kho', 'Kho chưa xuất', 'Đã xuất, chưa giao', 'Tổng trễ'].forEach((h, i) => hd.appendChild(el('th', i ? {class: 'num'} : {}, h))); const th = el('thead'); th.appendChild(hd); t.appendChild(th);
+  const tb = el('tbody'); let a = 0, b = 0;
+  khos.forEach((k) => { const d = O.filter((o) => o.kho === k), x = d.filter((o) => !o.xuat).length, y = d.length - x; a += x; b += y;
+    const tr = el('tr'); [k, x, y, d.length].forEach((v, i) => tr.appendChild(el('td', i ? {class: 'num'} : {}, String(v)))); tb.appendChild(tr); });
+  const tr = el('tr', {style: 'font-weight:700'}); ['Tổng', a, b, a + b].forEach((v, i) => tr.appendChild(el('td', i ? {class: 'num'} : {}, String(v)))); tb.appendChild(tr);
+  t.appendChild(tb);
+}
 /* Tải file: trong Claude dùng hộp thoại tải của Claude; trên trình duyệt thường (GitHub Pages) tải trực tiếp */
 const browserDownloads = {save: ({filename, data}) => new Promise((resolve) => {
   const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
