@@ -8,6 +8,10 @@ Lưu lại để dựng lại task khi đổi máy chạy tự động.
 | 8g30 | 8g25 | "Báo cáo đơn Online LINE 8g30" – cron `CRON_TZ=Asia/Ho_Chi_Minh 25 8 * * *` |
 | 11g, 13g, 15g, 17g, 19g | 10g55, 12g55, 14g55, 16g55, 18g55 | "Báo cáo đơn Online LINE 11g-13g-15g-17g-19g" – cron `CRON_TZ=Asia/Ho_Chi_Minh 55 10,12,14,16,18 * * *` |
 
+Thêm task thứ 3 "Báo cáo đơn Online LINE – theo yêu cầu" (id `trig_01G9PAsjbNxR6chgEE6m1w9M`, không có lịch, chỉ chạy khi được gọi): dùng cho báo cáo bổ sung ngoài giờ; gọi kèm tin nhắn bổ sung để đổi nơi nhận (vd "Gửi vào Keep Memo").
+
+ID 2 task theo lịch: 8g30 = `trig_01SoxTRTUCLFPUSmfV1FFgaj`, 11g–19g = `trig_01EGqLFUgj8XNBQGSVUdjgbm`. Từ 23/11/2026 hai task này đang TẮT; chỉ bật khi người dùng cho phép.
+
 Hai task vì 8g25 khác phút với các khung còn lại (một lịch chỉ đặt được một phút). Cả hai dùng chung nội dung bên dưới.
 
 ## Máy chạy cần có
